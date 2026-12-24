@@ -26,3 +26,17 @@ A .luttproj is the same editable JSON without framing. Preserve edit order. Fiel
 - World is absolute in the loaded level. Player adds an offset from the pawn's feet. Island places new objects 15,000 cm above the pawn and attempts to move the player onto the island after a clean batch with a suitable floor under the origin. Current uses the ready gameplay world in the custom session. Named levels require the matching loaded level. The loader requests native travel for supported locations.
 
 The bridge passes the exact validated selection to the DLL and returns its data-only plan to UE4SS. The profile ID is the lowercase hex SHA-256 of the filename (including extension, Rust Windows OS string encoding), one zero byte, and the complete container. The selection is checked again at play time. The legacy active.luttmap reader is for standalone diagnostics. The lines are an OK2 header with preset, anchor, level and operation count, then DEFAULT or SKY followed by eleven values, then one record per operation. Each record gives action, kind, target or dash, asset, nine transform values, collision and hidden (0 or 1). No map field is used as code or a shell command.
+
+## Optional landscape
+
+Existing v2 maps omit the top-level landscape field. Maps using it need a matching loader. A landscape object requires all five fields.
+
+| Field | Values |
+|---|---|
+| origin | Three integer centimetres relative to the anchor, each within ±1,970,000 |
+| size | Tile edge length in centimetres, 200, 400 or 800 |
+| heights | 625 integer offsets in centimetres within ±5,000 |
+| paint | 625 names, each Grass, Dirt or Road |
+| snow | 625 booleans, true displays snow over the stored paint |
+
+Each array is row-major, index x + 25y. The centre sample at (12,12) sits over the origin. Island requires origin [0,0,0] and zero height in the central 3 × 3. The DLL emits 625 collision-enabled cube spawns before regular edits, included in the 8,192 limit. Tile tops follow centred height differences clamped to ±0.65 per axis. These plan rows append a sixteenth token Grass, Dirt, Road or Snow. UE4SS resolves materials from a fixed lookup. No external material paths are accepted.

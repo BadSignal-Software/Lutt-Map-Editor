@@ -179,7 +179,10 @@ public partial class MainWindow
             var b = Btn(c, () => { category = c; page = 0; Palette(); }, category == c);
             b.Padding = new Thickness(1, 6, 1, 6); b.FontSize = 11; Filters.Children.Add(b);
         }
-        var pool = entries.Values.Where(i => (category == "All" || category == i.kind) && (i.name.Contains(Search.Text, StringComparison.OrdinalIgnoreCase) || i.asset.Contains(Search.Text, StringComparison.OrdinalIgnoreCase))).ToArray();
+        var pool = entries.Values.Where(i => (category == "All" || category == i.kind || category == "Mesh" && ExportCatalog.Mesh(i.asset))
+            && (i.name.Contains(Search.Text, StringComparison.OrdinalIgnoreCase) || i.asset.Contains(Search.Text, StringComparison.OrdinalIgnoreCase)
+                || i.kind.Contains(Search.Text, StringComparison.OrdinalIgnoreCase)))
+            .OrderBy(i => i.kind == "Houses" ? (i.asset.EndsWith("_C") ? 1 : 0) : i.kind is "Trees" or "Fences" or "Snow" ? 2 : 3).ToArray();
         int pages = Math.Max(1, (pool.Length + 11) / 12); page = Math.Clamp(page, 0, pages - 1); Pages.Text = $"{page + 1} / {pages}";
         foreach (var item in pool.Skip(page * 12).Take(12))
         {
@@ -189,7 +192,7 @@ public partial class MainWindow
             panel.Children.Add(Mini(item));
             panel.Children.Add(new TextBlock { Text = item.name, Width = 80, TextTrimming = TextTrimming.CharacterEllipsis, TextAlignment = TextAlignment.Center, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) });
             var b = Btn(panel, () => { brush = item; selected = -1; SetMode("Place"); ShowInspector(); Render(); }, brush == item && tool is "Place" or "Chamber");
-            b.Width = 96; b.ToolTip = $"{item.asset}\n{string.Join(" × ", item.bounds)} cm";
+            b.Width = 96; b.Padding = new Thickness(5, 7, 5, 7); b.ToolTip = $"{item.name}  •  {item.kind}\n{item.asset}\n{string.Join(" × ", item.bounds)} cm";
             Point? origin = null;
             b.PreviewMouseLeftButtonDown += (_, e) => origin = e.GetPosition(b);
             b.PreviewMouseMove += (_, e) =>

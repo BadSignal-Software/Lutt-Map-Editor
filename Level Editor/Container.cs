@@ -38,7 +38,8 @@ static class ExportCatalog
         Require(!string.IsNullOrWhiteSpace(p.meta.name) && p.meta.name.Length <= 96 && !p.meta.name.Any(char.IsControl), "Enter a map name (1–96 characters).");
         Require(e.anchor is "World" or "Player" or "Island" && Regex.IsMatch(e.level, @"^[A-Za-z0-9_]{1,80}\z") && Regex.IsMatch(e.preset, @"^[A-Za-z0-9_]{1,128}\z"), "Invalid environment.");
         Require(e.sky == null || e.sky.Length == 11 && e.sky.Take(9).All(x => x is >= 0 and <= 255) && e.sky.Skip(9).All(x => x is >= 0 and <= 10000), "Invalid sky settings.");
-        Require(p.actors.Count <= 8192, "Maximum 8192 changes per map.");
+        p.landscape?.Validate(e.anchor);
+        Require(p.actors.Count + (p.landscape?.heights.Length ?? 0) <= 8192, "Maximum 8192 changes per map.");
         var seen = new HashSet<string>();
         foreach (var a in p.actors)
         {

@@ -6,6 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>LuttStudio</AssemblyName>
+    <Company>BadSignal Software</Company>
+    <Product>LUTT Studio</Product>
+    <Description>LUTT Studio level editor by BadSignal Software</Description>
     <PlatformTarget>x64</PlatformTarget>
     <DebugType>none</DebugType>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>

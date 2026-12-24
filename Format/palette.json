@@ -126,5 +126,69 @@
     },
     "thumbnail": "Character_Paul.png",
     "mesh": "Character_Paul.obj"
+  },
+  {
+    "name": "Market 1",
+    "kind": "Houses",
+    "asset": "/Game/ChristmasMarket/Blueprints/BP_Building_03_02.BP_Building_03_02_C",
+    "bounds": [
+      1000,
+      1000,
+      1000
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "",
+    "mesh": ""
+  },
+  {
+    "name": "Market 2",
+    "kind": "Houses",
+    "asset": "/Game/ChristmasMarket/Blueprints/BP_Building_04_02.BP_Building_04_02_C",
+    "bounds": [
+      1000,
+      1000,
+      1000
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "",
+    "mesh": ""
+  },
+  {
+    "name": "Market 3",
+    "kind": "Houses",
+    "asset": "/Game/ChristmasMarket/Blueprints/BP_Building_04_03.BP_Building_04_03_C",
+    "bounds": [
+      1000,
+      1000,
+      1000
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "",
+    "mesh": ""
+  },
+  {
+    "name": "Market 4",
+    "kind": "Houses",
+    "asset": "/Game/ChristmasMarket/Blueprints/BP_Building_04_05.BP_Building_04_05_C",
+    "bounds": [
+      1000,
+      1000,
+      1000
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "",
+    "mesh": ""
   }
 ]

@@ -148,10 +148,10 @@
      <TextBlock x:Name="Report" TextWrapping="Wrap" Foreground="#7AE6ED" Margin="4,10"/>
      <TextBlock Text="GAME  /  BINARIES  /  WIN64" Style="{StaticResource Label}"/>
      <DockPanel><Button Content="…" DockPanel.Dock="Right" Click="PickWin"/><TextBox x:Name="WinPath"/></DockPanel>
-     <TextBlock Text="Staging replaces maps/active.luttmap for the next game launch." TextWrapping="Wrap" Margin="4,7"/>
+     <TextBlock Text="Adds this map to Custom Levels. Your campaign stays separate." TextWrapping="Wrap" Margin="4,7"/>
      <StackPanel Orientation="Horizontal" Margin="0,9">
       <Button Content="Install loader" Click="InstallLoader"/>
-      <Button x:Name="Stage" Background="#79E2EB" Foreground="#10212C" Content="Stage active map" Click="StageMap" IsEnabled="False"/>
+      <Button x:Name="Stage" Background="#79E2EB" Foreground="#10212C" Content="Add to library" Click="StageMap" IsEnabled="False"/>
       <Button Content="Back to editor" Click="Injector"/>
      </StackPanel>
     </StackPanel>

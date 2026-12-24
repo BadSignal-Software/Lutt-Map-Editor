@@ -337,7 +337,7 @@ public partial class MainWindow
         File.WriteAllBytes(file, bytes);
         var testFolder = Directory.CreateDirectory(Path.Combine(outDir, "Win64"));
         WinPath.Text = testFolder.FullName; AcceptDrop(new DataObject(DataFormats.FileDrop, new[] { file })); StageMap(this, new());
-        if (!File.ReadAllBytes(Path.Combine(testFolder.FullName, "maps", "active.luttmap")).SequenceEqual(bytes)) throw new Exception("Stage failed");
+        if (!File.ReadAllBytes(Path.Combine(testFolder.FullName, "maps", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes))+".luttmap")).SequenceEqual(bytes)) throw new Exception("Stage failed");
         var reload = LoadProject(ExportCatalog.Unpack(bytes), null);
         while (!reload.IsCompleted) { Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background); Thread.Sleep(10); }
         reload.GetAwaiter().GetResult();

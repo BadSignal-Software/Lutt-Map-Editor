@@ -39,6 +39,11 @@ static class ExportCatalog
         Require(e.anchor is "World" or "Player" or "Island" && Regex.IsMatch(e.level, @"^[A-Za-z0-9_]{1,80}\z") && Regex.IsMatch(e.preset, @"^[A-Za-z0-9_]{1,128}\z"), "Invalid environment.");
         Require(e.sky == null || e.sky.Length == 11 && e.sky.Take(9).All(x => x is >= 0 and <= 255) && e.sky.Skip(9).All(x => x is >= 0 and <= 10000), "Invalid sky settings.");
         p.landscape?.Validate(e.anchor);
+        if (p.spawn is { } point)
+        {
+            Require(point.Length == 3 && point.All(n => n is >= -2000000 and <= 2000000), "Invalid Bean spawn.");
+            Require(e.anchor != "Island" || Supported(p, point), "Choose a new Bean spawn on solid island ground.");
+        }
         Require(p.actors.Count + (p.landscape?.heights.Length ?? 0) <= 8192, "Maximum 8192 changes per map.");
         var seen = new HashSet<string>();
         foreach (var a in p.actors)
@@ -49,6 +54,20 @@ static class ExportCatalog
                 && a.scale.Length == 3 && a.scale.All(n => Math.Abs(n) is >= .00001 and <= 2000), "Invalid transform for " + a.asset);
             Require(a.properties.Count == 2 && a.properties.ContainsKey("hidden") && a.properties.ContainsKey("collision"), "Invalid properties.");
         }
+    }
+    public static bool Supported(Project p, int[] point)
+    {
+        if (p.landscape is { } l && Enumerable.Range(0, Landscape.Count).Any(i =>
+            l.Center(i) == new System.Windows.Media.Media3D.Point3D(point[0], point[1], point[2]))) return true;
+        foreach (var a in p.actors)
+        {
+            if (a.asset != Floor || a.remove || a.rot is not [0, _, 0] || a.scale.Length != 3 || a.pos.Length != 3 ||
+                !a.properties["collision"] || a.properties["hidden"] || Math.Abs(a.pos[2] + 50 * Math.Abs(a.scale[2]) - point[2]) > 1) continue;
+            double x = point[0] - (double)a.pos[0], y = point[1] - (double)a.pos[1], yaw = a.rot[1] * Math.PI / 180;
+            if (Math.Abs(x * Math.Cos(yaw) + y * Math.Sin(yaw)) + 55 < 50 * Math.Abs(a.scale[0]) &&
+                Math.Abs(y * Math.Cos(yaw) - x * Math.Sin(yaw)) + 55 < 50 * Math.Abs(a.scale[1])) return true;
+        }
+        return false;
     }
     public static byte[] Pack(Project p)
     {

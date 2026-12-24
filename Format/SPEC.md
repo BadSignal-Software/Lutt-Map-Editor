@@ -40,3 +40,9 @@ Existing v2 maps omit the top-level landscape field. Maps using it need a matchi
 | snow | 625 booleans, true displays snow over the stored paint |
 
 Each array is row-major, index x + 25y. The centre sample at (12,12) sits over the origin. Island requires origin [0,0,0] and zero height in the central 3 × 3. The DLL emits 625 collision-enabled cube spawns before regular edits, included in the 8,192 limit. Tile tops follow centred height differences clamped to ±0.65 per axis. These plan rows append a sixteenth token Grass, Dirt, Road or Snow. UE4SS resolves materials from a fixed lookup. No external material paths are accepted.
+
+## Optional spawn point
+
+The top-level spawn value is an optional array of three signed integer centimetre coordinates, each within ±2,000,000. These specify the position of Bean's feet in the same frame as the edits. The DLL appends a space followed by START X Y Z to the OK2 header only for an explicit spawn. It does not change the edit count. An omitted or null field preserves the default start.
+
+Island placement needs a solid landscape sample or horizontal floor with room around the point. The runtime adds the character capsule height and a small clearance before teleporting. Current islands stream Suburb02 for the host. This does not change stored map coordinates.

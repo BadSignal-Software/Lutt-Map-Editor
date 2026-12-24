@@ -136,6 +136,12 @@
      <TextBlock Text="COORDINATE ORIGIN" Style="{StaticResource Label}"/>
      <ComboBox x:Name="Anchor"/>
      <Border Height="1" Background="#3B4C5A" Margin="2,16,2,12"/>
+     <TextBlock Text="BEAN SPAWN" Style="{StaticResource Label}"/>
+     <TextBlock x:Name="SpawnInfo" TextWrapping="Wrap" Foreground="#FFD379" FontSize="12" Margin="3,2,3,5"/>
+     <UniformGrid Columns="2">
+      <Button Content="Place spawn" Click="PickSpawn" Background="#226269"/>
+      <Button Content="Reset" Click="ResetSpawn"/>
+     </UniformGrid>
      <TextBlock Text="LEVEL OBJECTS" Style="{StaticResource Label}"/>
      <ComboBox x:Name="Outliner" DropDownOpened="ListObjects" SelectionChanged="SelectObject" ToolTip="Choose an existing object to frame it"/>
      <TextBlock x:Name="Heading" FontSize="19" FontWeight="SemiBold" Margin="3,0"/>

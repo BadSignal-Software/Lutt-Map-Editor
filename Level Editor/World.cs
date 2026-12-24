@@ -66,6 +66,7 @@ public partial class MainWindow
         try
         {
             if (!Directory.Exists(win)) win = Detect() ?? throw new DirectoryNotFoundException("Choose Locate game to select your LUTT install.");
+            WinPath.Text = win;
             var source = await Task.Run(() => new Unreal(win, Read<Entry[]>(Path.Combine(Root, "palette.json"))));
             game?.Dispose(); game = source;
             WinPath.Text = win; entries = source.Library; brush = entries[ExportCatalog.Floor]; refreshing = true;

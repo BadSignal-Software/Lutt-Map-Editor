@@ -16,6 +16,14 @@
     <Content Include="$(NugetPackageRoot)cue4parse/1.2.2.202612/lib/net10.0/CUE4Parse-Natives.dll" Link="CUE4Parse-Natives.dll" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="../Format/palette.json" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" Link="%(Filename)%(Extension)" />
   </ItemGroup>
+  <PropertyGroup>
+    <LoaderDir Condition="'$(LoaderDir)'==''">$(MSBuildProjectDirectory)/../dist/Loader/Binaries/Win64</LoaderDir>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(LoaderDir)/lutt-bridge.exe')">
+    <EmbeddedResource Include="$(LoaderDir)/lutt-bridge.exe;$(LoaderDir)/lutt_loader.dll;$(LoaderDir)/ue4ss/Mods/LuttMaps/enabled.txt;$(LoaderDir)/ue4ss/Mods/LuttMaps/Scripts/main.lua;$(LoaderDir)/ue4ss/Mods/LuttMaps/Scripts/session.lua;$(LoaderDir)/ue4ss/Mods/LuttMaps/Scripts/runtime.lua">
+      <LogicalName>LuttMaps.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
   <Target Name="SeparateNativeDependency" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Remove="@(Reference)" Condition="'%(FileName)'=='CUE4Parse-Natives'" />

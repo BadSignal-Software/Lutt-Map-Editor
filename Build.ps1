@@ -1,4 +1,4 @@
-param([switch]$Portable)
+param([switch]$Portable, [string]$LoaderDir)
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
@@ -16,6 +16,19 @@ try {
             $publish[7]='dist/Portable'
             $publish[9]='true'
             $publish+=@('-p:PublishSingleFile=true','-p:IncludeNativeLibrariesForSelfExtract=true')
+        }
+        if (!$LoaderDir) {
+            $LoaderDir = Join-Path $PSScriptRoot 'dist/Loader/Binaries/Win64'
+            $sibling = Join-Path $PSScriptRoot '../Lutt-Map-Loader'
+            if (!(Test-Path "$LoaderDir/lutt-bridge.exe") -and (Test-Path "$sibling/Map Loader/Cargo.toml")) {
+                & "$sibling/Build.ps1"
+                $LoaderDir = Join-Path $sibling 'dist/Loader/Binaries/Win64'
+            }
+        }
+        if (Test-Path "$LoaderDir/lutt-bridge.exe") {
+            $publish += "-p:LoaderDir=$((Resolve-Path $LoaderDir).Path)"
+        } else {
+            Write-Warning 'Editor only. Build the companion Lutt-Map-Loader alongside this repo or pass -LoaderDir for the offline installer.'
         }
         dotnet @publish
         if ($LASTEXITCODE) { throw 'Editor build failed' }

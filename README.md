@@ -1,6 +1,6 @@
 # Lutt Map Editor
 
-Windows x64 C# and WPF editor for Light Up The Town. It mounts the local cooked Unreal files read-only, opens a game level as a 3D scene, and exports changes for [Lutt Map Loader](https://github.com/BadSignal-Software/Lutt-Map-Loader). Everything runs offline. Game assets and property mappings are never bundled.
+Windows x64 C# and WPF editor for Light Up The Town. It mounts the local cooked Unreal files read-only, opens a game level as a 3D scene, and exports changes for [Lutt Map Loader](https://github.com/BadSignal-Software/Lutt-Map-Loader). Editing and installation run offline. Game assets and property mappings are never bundled.
 
 ## Start
 
@@ -13,9 +13,14 @@ The editor searches common Steam directories. Use **Locate game** to select the 
 1. Studio opens Suburb02. Choose a different area from **Game levels** and select **Open game level**. The first load reads cooked mesh buffers, skeletal reference poses, material textures, landscape heights and foliage.
 2. Right drag orbits. Middle drag pans. Scroll zooms. Select an object or pick it from **Level objects**. Press F to frame it. Home returns to the starting view. Drag to move along the ground plane or Shift-drag for height. Edit centimetres, rotation, scale, collision and visibility in the inspector. Ctrl+D duplicates, Delete removes, Ctrl+Z undoes.
 3. Search and drag library entries directly into the level. You can also choose a tile and click a surface to place it. **Chamber** creates a rectangular perimeter on the construction grid. Presets read LUTT lighting scenario properties. The sky preview uses the installed sphere, clouds and star texture where supported.
-4. **New** starts an independent layout with a walkable floor. Keep the original centered floor or an equivalent flat collision-enabled cube with its top at Z=0. Island mode describes a layout above the host world for future isolated play. There is no separate cooked travel destination.
+4. **New** starts an independent layout with a walkable floor. Keep the original centered floor or an equivalent flat collision-enabled cube with its top at Z=0. Island mode builds above the host world in a separate custom session. There is no separate cooked travel destination.
 5. Save an editable .luttproj with Ctrl+S. **Export .luttmap** creates the offline [v2 container](Format/SPEC.md). Both store references and changes only. **Open** accepts either. Original actors are matched by object name and asset. Use a matching game build.
-6. Close the game. In **Injector**, choose LightUpTheTown/Binaries/Win64. Install a compatible UE4SS and the companion loader. The optional Install loader action copies only the four loader files from a sibling Loader/Binaries/Win64 or a chosen built package. It refuses to overwrite existing loader files. Choose **Add to library** to store a copy under maps using a content-derived filename. Open **Custom Levels** on the title screen. Play stays disabled until separate saves are implemented. The menu never launches a map into your campaign. Game view mirrors a running windowed game using Windows DWM.
+6. Close LUTT. In **Injector**, check the detected Win64 path and click **Install / update UE4SS mod**. The full build embeds the six LuttMaps files. It saves previous versions under Win64/LuttMaps-Backups and leaves UE4SS, other mods, maps and saves in place. A working UE4SS installation with UEHelpers is required. Explicitly disabled mods stay disabled.
+7. Drop your export in Injector and click **Add to library**. Start LUTT and choose **Custom Levels → Play**. The experimental loader opens a second game window with its own profile under Win64/maps/Profiles. Pause there and choose **Return to Menu**. F10 exits without requesting a save. Changing the filename or bytes creates a separate profile. See the [loader documentation](https://github.com/BadSignal-Software/Lutt-Map-Loader) for safety boundaries and supported gameplay. Use a disposable Windows account for initial testing.
+
+## Packaging the installer
+
+For source builds, keep a checkout of Lutt-Map-Loader beside this repository. The build script builds the companion project automatically when there is no local loader package. Alternatively, pass **-LoaderDir** pointing to the built loader's Binaries/Win64 directory. Without either, the editor builds without installer payloads. Run **.\Build.ps1** and **.\tests\install.ps1** in PowerShell 7 to check the framework-dependent package against a fake installation.
 
 ## Scope and checks
 

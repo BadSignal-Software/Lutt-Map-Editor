@@ -1,0 +1,130 @@
+[
+  {
+    "name": "Street lamp",
+    "kind": "Prop",
+    "asset": "/Game/Blueprints/BP_Lamp.BP_Lamp_C",
+    "bounds": [
+      85,
+      85,
+      360
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_Lamp.png",
+    "mesh": "BP_Lamp.obj"
+  },
+  {
+    "name": "Snow bush",
+    "kind": "Prop",
+    "asset": "/Game/Blueprints/Props/BP_BushLeaves.BP_BushLeaves_C",
+    "bounds": [
+      160,
+      140,
+      100
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_BushLeaves.png",
+    "mesh": "BP_BushLeaves.obj"
+  },
+  {
+    "name": "Street sign",
+    "kind": "Prop",
+    "asset": "/Game/Blueprints/Props/BP_StreetSign_TwoSided.BP_StreetSign_TwoSided_C",
+    "bounds": [
+      120,
+      35,
+      240
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_StreetSign_TwoSided.png",
+    "mesh": "BP_StreetSign_TwoSided.obj"
+  },
+  {
+    "name": "Mailbox",
+    "kind": "Prop",
+    "asset": "/Game/Blueprints/BP_ShakeMailbox.BP_ShakeMailbox_C",
+    "bounds": [
+      65,
+      80,
+      125
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_ShakeMailbox.png",
+    "mesh": "BP_ShakeMailbox.obj"
+  },
+  {
+    "name": "Coin",
+    "kind": "Item",
+    "asset": "/Game/Blueprints/Items/BP_Coin.BP_Coin_C",
+    "bounds": [
+      40,
+      40,
+      40
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_Coin.png",
+    "mesh": "BP_Coin.obj"
+  },
+  {
+    "name": "Bounce pad",
+    "kind": "Item",
+    "asset": "/Game/Blueprints/Environment/BouncePad/BP_BouncePadBase.BP_BouncePadBase_C",
+    "bounds": [
+      200,
+      200,
+      50
+    ],
+    "properties": {
+      "collision": true,
+      "hidden": false
+    },
+    "thumbnail": "BP_BouncePadBase.png",
+    "mesh": "BP_BouncePadBase.obj"
+  },
+  {
+    "name": "Holly",
+    "kind": "NPC",
+    "asset": "/Game/AI/Character_Holly.Character_Holly_C",
+    "bounds": [
+      85,
+      85,
+      180
+    ],
+    "properties": {
+      "collision": false,
+      "hidden": false
+    },
+    "thumbnail": "Character_Holly.png",
+    "mesh": "Character_Holly.obj"
+  },
+  {
+    "name": "Paul",
+    "kind": "NPC",
+    "asset": "/Game/AI/Character_Paul.Character_Paul_C",
+    "bounds": [
+      85,
+      85,
+      180
+    ],
+    "properties": {
+      "collision": false,
+      "hidden": false
+    },
+    "thumbnail": "Character_Paul.png",
+    "mesh": "Character_Paul.obj"
+  }
+]

@@ -1,0 +1,11 @@
+/target/
+/dist/
+/.private/
+*.pem
+*.key
+.env
+*.luttmap
+*.luttproj
+!Format/example.luttproj
+bin/
+obj/

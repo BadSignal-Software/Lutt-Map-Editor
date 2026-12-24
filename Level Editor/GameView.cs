@@ -74,6 +74,6 @@ public partial class MainWindow
         GameButton.Content = "Editor view";
         DropPanel.Visibility = Visibility.Collapsed; Live.Visibility = Visibility.Visible;
         gameWatch.Tick += UpdateView; gameWatch.Start();
-        Status.Text = "Live game camera  •  Project edits appear after signing, staging and restarting LUTT.";
+        Status.Text = "Live game camera  •  Use Custom Levels to play an exported map.";
     }
 }

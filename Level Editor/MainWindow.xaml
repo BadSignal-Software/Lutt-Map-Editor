@@ -148,12 +148,12 @@
      <TextBlock x:Name="Report" TextWrapping="Wrap" Foreground="#7AE6ED" Margin="4,10"/>
      <TextBlock Text="GAME  /  BINARIES  /  WIN64" Style="{StaticResource Label}"/>
      <DockPanel><Button Content="…" DockPanel.Dock="Right" Click="PickWin"/><TextBox x:Name="WinPath"/></DockPanel>
-     <TextBlock Text="Adds this map to Custom Levels. Your campaign stays separate." TextWrapping="Wrap" Margin="4,7"/>
-     <StackPanel Orientation="Horizontal" Margin="0,9">
-      <Button Content="Install loader" Click="InstallLoader"/>
+     <TextBlock Text="Close LUTT to install or update LuttMaps. Play uses a separate save for each map." TextWrapping="Wrap" Margin="4,7"/>
+     <Button Content="Install / update UE4SS mod" Click="InstallLoader" Margin="3,6" Background="#FFD379" Foreground="#10212C" Padding="12,10"/>
+     <WrapPanel Margin="0,9">
       <Button x:Name="Stage" Background="#79E2EB" Foreground="#10212C" Content="Add to library" Click="StageMap" IsEnabled="False"/>
       <Button Content="Back to editor" Click="Injector"/>
-     </StackPanel>
+     </WrapPanel>
     </StackPanel>
    </Border>
   </Grid>

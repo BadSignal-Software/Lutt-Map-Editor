@@ -31,6 +31,12 @@ For source builds, keep a checkout of Lutt-Map-Loader beside this repository. Th
 
 Both project and compiled files retain the sculptable grid. The 25 × 25 ground counts as 625 changes. The loader builds sloped, solid tiles in batches. Very sharp steps can produce seams. Use Smooth for walkable paths. Install the matching loader before playing maps with ground or market buildings.
 
+## Choose where Bean starts
+
+Select **Spawn** on the toolbar or **Place spawn** on the right. Click a clear surface. A gold marker shows Bean’s starting point and the inspector shows the coordinates. Use **Reset** to restore the normal start or Ctrl+Z to undo. Save and export again to use the new start. Changing the map creates a separate custom profile.
+
+On an island the marker snaps to a landscape tile centre or the top of a solid floor block. Sculpting that tile moves the marker with it. Leave room around Bean and keep the area overhead clear. The loader returns Bean to the start after a fall below the island. On an imported game level, use a flat walkable surface. The game may reject an obstructed teleport.
+
 ## Scope and checks
 
 Mesh and NPC geometry comes from the local install. Preview materials, lighting and sky shading approximate Unreal. NPCs are in bind pose. The original landscape and instanced foliage serve as scene context. Spline deformation, complex materials, construction scripts, arbitrary Blueprint logic, rewriting cooked terrain and precomputed lighting are outside this editor. Missing geometry is skipped. The loader retains game scripts and cannot guarantee an NPC's quests, dialogue or navigation in a new location.

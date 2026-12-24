@@ -29,7 +29,7 @@ public partial class MainWindow : Window
     int selected = -1;
     Entry brush = null!;
     bool refreshing;
-    static readonly string[] Modes = ["Select", "Place", "Chamber", "Erase", "Landscape"];
+    static readonly string[] Modes = ["Select", "Place", "Chamber", "Erase", "Landscape", "Spawn"];
     static readonly string[] Categories = ["All", "Houses", "Trees", "Fences", "Snow", "Roads", "Mesh", "Prop", "Item", "NPC"];
     [STAThread]
     static int Main(string[] args)
@@ -239,6 +239,7 @@ public partial class MainWindow : Window
         Status.Text = m switch
         {
             "Landscape" => "Drag to sculpt or paint   •   Shift reverses raise, lower and snow   •   Ctrl+Z undoes a stroke",
+            "Spawn" => "Click where Bean should start. Choose clear ground away from walls. Esc cancels.",
             "Place" => "Click to place " + brush.name + ".",
             "Chamber" => "Drag a rectangle to line its perimeter with " + brush.name + ".",
             "Select" => "Click a model to inspect it. Drag to move it.",

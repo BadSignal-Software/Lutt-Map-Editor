@@ -122,7 +122,7 @@ public partial class MainWindow
     void RemoveGround(object s, RoutedEventArgs e)
     {
         if (map.landscape == null) return;
-        Remember(); map = map with { landscape = null };
+        Remember(); map = map with { landscape = null, spawn = null };
         if (map.environment.anchor == "Island" && !map.actors.Any(Starter))
         {
             var entry = entries[ExportCatalog.Floor]; models[entry.asset] = game!.Model(entry.asset)!;
@@ -243,7 +243,12 @@ public partial class MainWindow
             }
             if (!edits.ContainsKey(i)) RefreshTile(l, i);
         }
-        foreach (var (i, value) in edits) l.heights[i] = value;
+        foreach (var (i, value) in edits)
+        {
+            if (map.spawn is { } start && l.Center(i) == new Point3D(start[0],start[1],start[2]))
+                start[2] = l.origin[2] + value;
+            l.heights[i] = value;
+        }
         foreach (int i in edits.Keys.SelectMany(i => new[] {i,i-1,i+1,i-N,i+N}).Distinct())
             if (i >= 0 && i < Landscape.Count) RefreshTile(l, i);
     }

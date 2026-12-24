@@ -183,6 +183,7 @@ public partial class MainWindow
             disc.Children.Add(Ring(0, 0, 1, r, r, 1, "#263B4F", 24));
             View.Children.Add(new ModelVisual3D { Content = disc, Transform = new TranslateTransform3D(a.pos[0], a.pos[1], a.pos[2]) });
         }
+        DrawSpawn();
         Count.Text = $"{map.environment.level}   /   {map.actors.Count} actors{(map.landscape == null ? "" : " + ground")}   /   {map.actors.Count(a => entries[a.asset].kind == "NPC")} NPCs";
         Camera();
     }
@@ -194,6 +195,7 @@ public partial class MainWindow
         Scene.CaptureMouse();
         if (drag != MouseButton.Left) return;
         if (tool == "Landscape") { Sculpt(start, true); return; }
+        if (tool == "Spawn") { PlaceSpawn(start); return; }
         corner = Ground(start);
         int hit = Hit(start);
         if (tool == "Erase") { Remove(hit); return; }
@@ -233,7 +235,7 @@ public partial class MainWindow
         if (drag != e.ChangedButton) return;
         if (drag != MouseButton.Left) { drag = null; Scene.ReleaseMouseCapture(); return; }
         drag = null; Scene.ReleaseMouseCapture();
-        if (tool == "Landscape") { lastCell = -1; return; }
+        if (tool == "Landscape") { lastCell = -1; if (map.spawn != null) Render(); return; }
         if (e.ChangedButton == MouseButton.Left && tool == "Chamber")
         {
             var end = Ground(e.GetPosition(Scene));
@@ -381,6 +383,16 @@ public partial class MainWindow
         var center = new Point(Scene.ActualWidth / 2, Scene.ActualHeight / 2);
         Sculpt(center, false);
         if (cursorVisual.Content == null) throw new Exception("Ground picking failed");
+        PickSpawn(this,new()); PlaceSpawn(new Point(center.X + 105, center.Y));
+        if (map.spawn == null || map.spawn.All(n => n == 0) || !ExportCatalog.Supported(map,map.spawn)) throw new Exception("Spawn picking failed");
+        var chosen = ExportCatalog.Unpack(ExportCatalog.Pack(Changes()));
+        if (chosen.spawn == null || !chosen.spawn.SequenceEqual(map.spawn)) throw new Exception("Spawn lost");
+        int cell = Enumerable.Range(0, Landscape.Count).First(i => map.landscape.Center(i) == new Point3D(map.spawn[0],map.spawn[1],map.spawn[2]));
+        operation = "Raise"; Radius.Value = 0; Stamp(map.landscape,cell,false);
+        if (map.spawn[2] != 100) throw new Exception("Spawn lost height");
+        ResetSpawn(this,new()); Undo(this, new());
+        if (map.spawn == null) throw new Exception("Spawn undo failed");
+        Undo(this,new()); SetMode("Landscape");
         var house = entries.Values.First(a => a.kind == "Houses" && !a.asset.EndsWith("_C"));
         AcceptDrop(new DataObject("LUTT.Asset", house.asset), center);
         if (map.actors.Count != 1 || map.actors[0].asset != house.asset ||

@@ -198,9 +198,9 @@ public partial class MainWindow : Window
             string dir = Path.GetFullPath(WinPath.Text);
             if (!Directory.Exists(dir) || !Path.GetFileName(Path.TrimEndingDirectorySeparator(dir)).Equals("Win64", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Choose Binaries/Win64");
             var folder = Directory.CreateDirectory(Path.Combine(dir, "maps"));
-            string path = Path.Combine(folder.FullName, "active.luttmap");
+            string path = Path.Combine(folder.FullName, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(staged))+".luttmap");
             ExportCatalog.Atomic(path, staged);
-            Report.Text = "Staged  •  " + path;
+            Report.Text = "Added to Custom Levels  •  "+ExportCatalog.Unpack(staged).meta.name;
         }
         catch (Exception ex) { Report.Text = ex.Message; }
     }

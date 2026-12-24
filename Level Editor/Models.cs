@@ -11,7 +11,9 @@ public record Entry(string name, string kind, string asset, int[] bounds, Sorted
 public record Meta(string name);
 public record EnvironmentSpec(string preset, string anchor, string level, int[]? sky = null);
 public record Actor(string asset, int[] pos, int[] rot, double[] scale, SortedDictionary<string, bool> properties, string? target = null, bool remove = false);
-public record Project(Meta meta, EnvironmentSpec environment, List<Actor> actors);
+public record Project(Meta meta, EnvironmentSpec environment, List<Actor> actors,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    Landscape? landscape = null);
 
 static class Models
 {

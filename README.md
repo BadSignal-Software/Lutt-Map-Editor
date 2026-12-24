@@ -22,10 +22,19 @@ The editor searches common Steam directories. Use **Locate game** to select the 
 
 For source builds, keep a checkout of Lutt-Map-Loader beside this repository. The build script builds the companion project automatically when there is no local loader package. Alternatively, pass **-LoaderDir** pointing to the built loader's Binaries/Win64 directory. Without either, the editor builds without installer payloads. Run **.\Build.ps1** and **.\tests\install.ps1** in PowerShell 7 to check the framework-dependent package against a fake installation.
 
+## Build a landscape
+
+1. Choose **New → Landscape → Add main ground**. Choose 50, 100 or 200 metres before adding the ground. On an imported level, centre the camera over the desired site first. The new layer sits on top of the existing level. Lowering it cannot excavate the original terrain.
+2. Drag **Raise** or **Lower** to shape hills and valleys. Use **Smooth** to soften ridges or **Flatten** to match the height where a stroke began. Radius 0 edits one tile. Press Ctrl+Z to undo a stroke. Island mode keeps the central nine tiles flat for landing.
+3. Paint **Grass**, **Dirt** or **Road**, then brush on **Add snow** or **Clear snow**. **Cover all** and **Clear all** change the entire layer while retaining its paint. Painting a new surface also removes snow there. Snow cover affects this ground only.
+4. Drag complete models from **Houses**, **Trees**, **Fences**, **Roads** and **Snow**. The tree list includes a pine without snow. Use **Erase** to remove placed drifts. Centre the view and press **Home** to frame a new island.
+
+Both project and compiled files retain the sculptable grid. The 25 × 25 ground counts as 625 changes. The loader builds sloped, solid tiles in batches. Very sharp steps can produce seams. Use Smooth for walkable paths. Install the matching loader before playing maps with ground or market buildings.
+
 ## Scope and checks
 
-Mesh and NPC geometry comes from the local install. Preview materials, lighting and sky shading approximate Unreal. NPCs are in bind pose. Landscape and instanced foliage serve as scene context. Spline deformation, complex materials, construction scripts, arbitrary Blueprint logic, landscape sculpting and precomputed lighting are outside this editor. Missing geometry is skipped. The loader retains game scripts and cannot guarantee an NPC's quests, dialogue or navigation in a new location.
+Mesh and NPC geometry comes from the local install. Preview materials, lighting and sky shading approximate Unreal. NPCs are in bind pose. The original landscape and instanced foliage serve as scene context. Spline deformation, complex materials, construction scripts, arbitrary Blueprint logic, rewriting cooked terrain and precomputed lighting are outside this editor. Missing geometry is skipped. The loader retains game scripts and cannot guarantee an NPC's quests, dialogue or navigation in a new location.
 
-From the root, create a target directory, then run the executable with **--smoke target/scene.png** to render Suburb02, check picking, apply three edits, export, stage under target/Win64, reopen and create an island sample. The test uses your local game files. Keep rendered previews and local maps out of source control. This repository contains no game assets.
+From the root, create a target directory, then run the executable with **--smoke target/scene.png** to render Suburb02, check picking, apply three edits, export, stage under target/Win64, reopen and create an island sample. It also checks the local outdoor categories, picking, sculpting, snow, undo and round-trip export to land.luttmap. The test uses your local game files. Keep rendered previews and local maps out of source control. This repository contains no game assets.
 
 [MIT license](LICENSE)

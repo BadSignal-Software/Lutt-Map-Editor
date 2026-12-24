@@ -29,8 +29,8 @@ public partial class MainWindow : Window
     int selected = -1;
     Entry brush = null!;
     bool refreshing;
-    static readonly string[] Modes = ["Select", "Place", "Chamber", "Erase"];
-    static readonly string[] Categories = ["All", "Mesh", "Prop", "Item", "NPC"];
+    static readonly string[] Modes = ["Select", "Place", "Chamber", "Erase", "Landscape"];
+    static readonly string[] Categories = ["All", "Houses", "Trees", "Fences", "Snow", "Roads", "Mesh", "Prop", "Item", "NPC"];
     [STAThread]
     static int Main(string[] args)
     {
@@ -82,18 +82,26 @@ public partial class MainWindow : Window
         };
         Snap.SelectionChanged += (_, _) => Render();
         Scene.MouseDown += Start; Scene.MouseUp += Finish; Scene.MouseMove += MovePointer;
-        Scene.MouseWheel += (_, e) => { span = Math.Clamp(span * Math.Pow(.86, e.Delta / 120.0), 200, 150000); if (originals.Count == 0) Render(); else Camera(); };
+        Scene.MouseWheel += (_, e) => { span = Math.Clamp(span * Math.Pow(.86, e.Delta / 120.0), 200, 150000); if (originals.Count == 0 && map.landscape == null) Render(); else { HideCursor(); Camera(); } };
         Scene.SizeChanged += (_, _) => Camera();
+        Radius.ValueChanged += (_, _) => BrushLabels(); Strength.ValueChanged += (_, _) => BrushLabels();
+        Scene.MouseLeave += (_, _) => HideCursor();
+        Scene.LostMouseCapture += (_, _) => { drag = null; lastCell = -1; strokeStart = null; };
         PreviewKeyDown += Shortcut;
         Closed += (_, _) => { StopView(); game?.Dispose(); };
         Closing += (_, e) => e.Cancel = busy || !Discard();
         PreviewDragOver += (_, e) => { e.Effects = (e.Data.GetDataPresent("LUTT.Asset") || e.Data.GetDataPresent(DataFormats.FileDrop)) ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
-        PreviewDrop += (_, e) => { e.Handled = true; AcceptDrop(e.Data); };
+        PreviewDrop += (_, e) => { e.Handled = true; AcceptDrop(e.Data, e.GetPosition(Scene)); };
         saved = Snapshot(); Status.Text = "Connecting to LUTT…";
     }
-    void AcceptDrop(IDataObject data)
+    void AcceptDrop(IDataObject data, Point? drop = null)
     {
-        if (data.GetData("LUTT.Asset") is string asset && entries.TryGetValue(asset, out var entry) && Scene.IsMouseOver && !busy && models.ContainsKey(asset)) { brush = entry; Add([Surface(Mouse.GetPosition(Scene))]); SetMode("Select"); return; }
+        if (data.GetData("LUTT.Asset") is string asset && entries.TryGetValue(asset, out var entry) &&
+            drop is Point point && new Rect(Scene.RenderSize).Contains(point) && !DropPanel.IsVisible && !Live.IsVisible &&
+            !busy && models.ContainsKey(asset))
+        {
+            brush = entry; Add([Surface(point)]); SetMode("Select"); return;
+        }
         if (data.GetData(DataFormats.FileDrop) is string[] { Length: 1 } files) Inspect(files[0]);
     }
     string Snapshot() => JsonSerializer.Serialize(map, Json);
@@ -104,7 +112,7 @@ public partial class MainWindow : Window
     }
     void Undo(object? sender, RoutedEventArgs e)
     {
-        if (history.Count == 0) return;
+        if (history.Count == 0 || drag != null) return;
         var prior = history[^1]; history.RemoveAt(history.Count - 1);
         Bind(JsonSerializer.Deserialize<Project>(prior, Json)!, projectPath, true);
     }
@@ -118,7 +126,7 @@ public partial class MainWindow : Window
         refreshing = false;
         if (!undo) { saved = Snapshot(); history.Clear(); Frame(); }
         if (!undo && p.actors.Count > 0 && p.environment.level == "Current") selected = 0;
-        LoadBackdrop(); Render(); ShowInspector();
+        LoadBackdrop(); Render(); ShowInspector(); RefreshLandscape();
     }
     bool Discard() => Snapshot() == saved || MessageBox.Show(this, "Discard changes to this project?", "Unsaved changes", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
     void NewMap(object s, RoutedEventArgs e)
@@ -186,7 +194,7 @@ public partial class MainWindow : Window
         {
             var bytes = ReadMap(path); var p = ExportCatalog.Unpack(bytes);
             staged = bytes; Stage.IsEnabled = true;
-            Report.Text = $"{p.meta.name}  /  {p.actors.Count} changes  /  {p.environment.level}\n{Path.GetFileName(path)}";
+            Report.Text = $"{p.meta.name}  /  {p.actors.Count + (p.landscape?.heights.Length ?? 0)} changes  /  {p.environment.level}\n{Path.GetFileName(path)}";
         }
         catch (Exception ex) { Report.Text = ex.Message; }
     }
@@ -219,10 +227,18 @@ public partial class MainWindow : Window
     void SetMode(string m)
     {
         tool = m; Tools.Children.Clear();
+        bool land = m == "Landscape";
+        LandPanel.Visibility = land ? Visibility.Visible : Visibility.Collapsed;
+        ObjectPanel.Visibility = land ? Visibility.Collapsed : Visibility.Visible;
+        Hints.Text = land ? "Drag  Brush     •     Right drag  Orbit     •     Middle drag  Pan     •     Scroll  Zoom" :
+            "Shift drag  Height     •     Right drag  Orbit     •     Middle drag  Pan     •     Scroll  Zoom";
+        if (land) { selected = -1; Render(); RefreshLandscape(); }
+        else { HideCursor(); ShowInspector(); }
         foreach (var mode in Modes) Tools.Children.Add(Btn(mode, () => SetMode(mode), mode == m));
         Palette();
         Status.Text = m switch
         {
+            "Landscape" => "Drag to sculpt or paint   •   Shift reverses raise, lower and snow   •   Ctrl+Z undoes a stroke",
             "Place" => "Click to place " + brush.name + ".",
             "Chamber" => "Drag a rectangle to line its perimeter with " + brush.name + ".",
             "Select" => "Click a model to inspect it. Drag to move it.",

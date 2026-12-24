@@ -32,7 +32,7 @@ public partial class MainWindow
         var b = model.Bounds;
         double size = Math.Max(b.SizeX, Math.Max(b.SizeZ, b.SizeY));
         var center = new Point3D(b.X + b.SizeX / 2, b.Y + b.SizeY / 2, b.Z + b.SizeZ / 2);
-        var offset = new Vector3D(size * 1.6, -size * 3, size * 1.15);
+        var offset = item.kind == "Houses" ? new Vector3D(-size * 2, size, size * .6) : new Vector3D(size * 1.6, -size * 3, size * 1.15);
         v.Camera = new OrthographicCamera(center + offset, -offset, new(0, 0, 1), size * 1.5) { FarPlaneDistance = 100000 };
         v.Children.Add(new ModelVisual3D { Content = Light() });
         v.Children.Add(new ModelVisual3D { Content = model });
@@ -68,6 +68,7 @@ public partial class MainWindow
     void Frame()
     {
         yaw = 2.05; pitch = .72;
+        if (map.landscape != null && originals.Count == 0) { FrameGround(this, new()); return; }
         if (originals.Count > 0)
         {
             var center = map.actors.FirstOrDefault(a => entries[a.asset].kind == "NPC");
@@ -103,7 +104,7 @@ public partial class MainWindow
         int[]? point = null;
         VisualTreeHelper.HitTest(View, null, result =>
         {
-            if (result is RayMeshGeometry3DHitTestResult ray && ray.VisualHit is ModelVisual3D visual && (visuals.ContainsKey(visual) || visual == groundVisual))
+            if (result is RayMeshGeometry3DHitTestResult ray && ray.VisualHit is ModelVisual3D visual && (visuals.ContainsKey(visual) || visual == groundVisual || visual == landVisual))
             {
                 var v = ray.PointHit;
                 point = [(int)Math.Round(v.X / step) * step, (int)Math.Round(v.Y / step) * step, (int)Math.Round(v.Z)];
@@ -138,7 +139,8 @@ public partial class MainWindow
         View.Children.Add(new ModelVisual3D { Content = lights });
         if (terrain != null) { groundVisual = new ModelVisual3D { Content = terrain }; View.Children.Add(groundVisual); }
         if (backdrop != null && Foliage.IsChecked == true) View.Children.Add(new ModelVisual3D { Content = backdrop });
-        if (originals.Count == 0 || drag == MouseButton.Left && tool == "Chamber")
+        RenderLandscape();
+        if (originals.Count == 0 && map.landscape == null || drag == MouseButton.Left && tool == "Chamber")
         {
             double spacing = step;
             while (span / spacing > 100) spacing *= 2;
@@ -146,7 +148,7 @@ public partial class MainWindow
             var x = Math.Round(focus.X / spacing) * spacing;
             var y = Math.Round(focus.Y / spacing) * spacing;
             var baseGroup = new Model3DGroup();
-            if (backdrop == null) baseGroup.Children.Add(Box(x, y, -35, radius * 2, radius * 2, 32, map.environment.preset switch { "Twilight" => "#34415C", "Mist" => "#63828F", _ => "#334E60" }));
+            if (backdrop == null && map.landscape == null) baseGroup.Children.Add(Box(x, y, -35, radius * 2, radius * 2, 32, map.environment.preset switch { "Twilight" => "#34415C", "Mist" => "#63828F", _ => "#334E60" }));
             for (int i = -(int)(radius / spacing); i <= radius / spacing; i++)
             {
                 double n = i * spacing;
@@ -181,7 +183,7 @@ public partial class MainWindow
             disc.Children.Add(Ring(0, 0, 1, r, r, 1, "#263B4F", 24));
             View.Children.Add(new ModelVisual3D { Content = disc, Transform = new TranslateTransform3D(a.pos[0], a.pos[1], a.pos[2]) });
         }
-        Count.Text = $"{map.environment.level}   /   {map.actors.Count} actors   /   {map.actors.Count(a => entries[a.asset].kind == "NPC")} NPCs";
+        Count.Text = $"{map.environment.level}   /   {map.actors.Count} actors{(map.landscape == null ? "" : " + ground")}   /   {map.actors.Count(a => entries[a.asset].kind == "NPC")} NPCs";
         Camera();
     }
     void Start(object s, MouseButtonEventArgs e)
@@ -191,6 +193,7 @@ public partial class MainWindow
         drag = e.ChangedButton; start = last = e.GetPosition(Scene); moved = false;
         Scene.CaptureMouse();
         if (drag != MouseButton.Left) return;
+        if (tool == "Landscape") { Sculpt(start, true); return; }
         corner = Ground(start);
         int hit = Hit(start);
         if (tool == "Erase") { Remove(hit); return; }
@@ -199,6 +202,10 @@ public partial class MainWindow
     }
     void MovePointer(object s, MouseEventArgs e)
     {
+        if (tool == "Landscape" && (drag == null || drag == MouseButton.Left))
+        {
+            Sculpt(e.GetPosition(Scene), false); return;
+        }
         if (drag == null) return;
         var p = e.GetPosition(Scene); var delta = p - last; last = p;
         if (drag == MouseButton.Right)
@@ -226,6 +233,7 @@ public partial class MainWindow
         if (drag != e.ChangedButton) return;
         if (drag != MouseButton.Left) { drag = null; Scene.ReleaseMouseCapture(); return; }
         drag = null; Scene.ReleaseMouseCapture();
+        if (tool == "Landscape") { lastCell = -1; return; }
         if (e.ChangedButton == MouseButton.Left && tool == "Chamber")
         {
             var end = Ground(e.GetPosition(Scene));
@@ -248,7 +256,16 @@ public partial class MainWindow
         if (points.Count > 512 || points.Count + map.actors.Count > 8192) { Status.Text = "Limit reached (512 per stroke, 8192 total)."; return; }
         Remember();
         foreach (var pos in points)
+        {
+            if (brush.kind is "Houses" or "Trees" or "Fences" or "Snow" or "Roads")
+            {
+                var b = models[brush.asset].Bounds;
+                pos[0] -= (int)Math.Round(b.X + b.SizeX / 2);
+                pos[1] -= (int)Math.Round(b.Y + b.SizeY / 2);
+                pos[2] -= (int)Math.Round(b.Z);
+            }
             map.actors.Add(new(brush.asset, pos, [0, 0, 0], [1, 1, 1], new(brush.properties)));
+        }
         selected = map.actors.Count - 1; Render(); ShowInspector();
     }
     void Remove(int index)
@@ -343,6 +360,67 @@ public partial class MainWindow
         reload.GetAwaiter().GetResult();
         if (!ExportCatalog.Pack(Changes()).SequenceEqual(bytes) || map.actors.Count != count) throw new Exception("Reopen failed");
         Scratch(); File.WriteAllBytes(Path.Combine(outDir, "island.luttmap"), ExportCatalog.Pack(Changes()));
+        CheckLandscape(grid, outDir);
         Console.WriteLine("PASS import, selection, move, remove, add, export, stage, reopen and new island"); return 0;
+    }
+    void CheckLandscape(FrameworkElement grid, string folder)
+    {
+        foreach (string section in new[] { "Houses", "Trees", "Fences", "Roads", "Snow" })
+        {
+            var choices = entries.Values.Where(e => e.kind == section).ToArray();
+            foreach (var entry in choices)
+            {
+                if (game!.Model(entry.asset) is not { } model) throw new Exception("Missing " + entry.asset + " " + game.LastError);
+                models[entry.asset] = model;
+            }
+            if (choices.Length == 0) throw new Exception("Empty " + section);
+            Console.WriteLine($"{section} {choices.Length}");
+        }
+        SetMode("Landscape"); CreateGround(this, new()); grid.UpdateLayout();
+        if (map.landscape == null || map.actors.Count != 0) throw new Exception("Ground creation failed");
+        var center = new Point(Scene.ActualWidth / 2, Scene.ActualHeight / 2);
+        Sculpt(center, false);
+        if (cursorVisual.Content == null) throw new Exception("Ground picking failed");
+        var house = entries.Values.First(a => a.kind == "Houses" && !a.asset.EndsWith("_C"));
+        AcceptDrop(new DataObject("LUTT.Asset", house.asset), center);
+        if (map.actors.Count != 1 || map.actors[0].asset != house.asset ||
+            Math.Abs(map.actors[0].pos[2] + models[house.asset].Bounds.Z) > 1) throw new Exception("House drop failed");
+        Undo(this, new()); SetMode("Landscape");
+        drag = MouseButton.Left; operation = "Road"; Radius.Value = 0;
+        Sculpt(center, true); drag = null; strokeStart = null;
+        if (map.landscape.paint[Landscape.Count / 2] != "Road") throw new Exception("Paint failed");
+        SetCover(true); SetCover(false);
+        if (map.landscape.snow.Any(v => v) || map.landscape.paint[Landscape.Count / 2] != "Road") throw new Exception("Snow failed");
+        Undo(this, new()); var l = map.landscape!;
+        if (!l.snow.All(v => v)) throw new Exception("Landscape undo failed");
+        operation = "Raise"; Radius.Value = 5;
+        for (int j = 0; j < 8; j++) Stamp(l, 4 * N + 18, false);
+        Stamp(l, Landscape.Count / 2, false);
+        if (l.heights.Max() != 800 || l.heights[Landscape.Count / 2] != 0) throw new Exception("Height or landing failed");
+        Radius.Value = 0; operation = "Lower"; Stamp(l, 3, false);
+        if (l.heights[3] != -100) throw new Exception("Lower failed");
+        operation = "Smooth"; Stamp(l, 3, false);
+        if (l.heights[3] <= -100 || l.heights[3] >= 0) throw new Exception("Smooth failed");
+        operation = "Flatten"; flattenHeight = 0; Stamp(l, 3, false);
+        if (l.heights[3] != 0) throw new Exception("Flatten failed");
+        operation = "Road"; Radius.Value = 0;
+        for (int j = 0; j < N; j++) Stamp(l, j * N + 12, false);
+        operation = "Dirt"; Radius.Value = 2; Stamp(l, 14 * N + 16, false);
+        operation = "Grass"; Stamp(l, 14 * N + 8, false);
+        foreach (string type in new[] { "Houses", "Fences", "Trees", "Snow" })
+        {
+            brush = entries.Values.First(a => a.kind == type && !a.asset.EndsWith("_C"));
+            Add([[type == "Houses" ? -1870 : 1600, type switch { "Fences" => 1400, "Snow" => 1800, _ => 800 }, 0]]);
+        }
+        var bytes = ExportCatalog.Pack(Changes());
+        if (!ExportCatalog.Pack(ExportCatalog.Unpack(bytes)).SequenceEqual(bytes)) throw new Exception("Landscape round trip failed");
+        File.WriteAllBytes(Path.Combine(folder, "land.luttmap"), bytes);
+        if (new[] { "Grass", "Road", "Snow", "Dirt" }.Any(k => ((DiffuseMaterial)game!.SurfaceMaterial(k)).Brush is not ImageBrush)) throw new Exception("Missing ground textures " + game!.LastError);
+        category = "Houses"; operation = "Raise"; SetMode("Landscape");
+        yaw = 2.1; pitch = .63; span = 8000; Camera(); grid.UpdateLayout();
+        var image = new RenderTargetBitmap(1440, 900, 96, 96, PixelFormats.Pbgra32);
+        image.Render(grid); var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(image));
+        using (var f = File.Create(Path.Combine(folder,"land.png"))) png.Save(f);
+        Console.WriteLine("PASS assets, picking, sculpt, paint, snow, undo, island landing and landscape export");
     }
 }

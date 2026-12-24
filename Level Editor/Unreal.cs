@@ -63,8 +63,28 @@ sealed class Unreal : IDisposable
             if (!file.EndsWith(".uasset")) continue;
             var path = "/Game/" + file[..^7] + "." + stem;
             if (file.StartsWith("AI/Character_") && ExportCatalog.Npc(path + "_C")) Register(path + "_C", "NPC", stem[10..]);
-            else if (Regex.IsMatch(stem, "^(SM_|SM[0-9]|PF_|S_Mesh)", RegexOptions.IgnoreCase) && !stem.Contains("FoliageType") && ExportCatalog.Mesh(path))
+            else if (Regex.IsMatch(stem, "^(SM_|SM[0-9]|S_Mesh)", RegexOptions.IgnoreCase) && !stem.Contains("_Foliage") && ExportCatalog.Mesh(path))
                 Register(path, "Mesh", Friendly(stem));
+            if (Library.TryGetValue(path, out var entry) && entry.kind == "Mesh")
+            {
+                string kind = stem switch
+                {
+                    "SM_house_01" or "SM_house_02" or "SM_house_04" or "SM_house_05" => "Houses",
+                    _ when stem.Contains("Fence", StringComparison.OrdinalIgnoreCase) => "Fences",
+                    _ when Regex.IsMatch(stem, @"^SM_(PineTree|TreeLittle|tree_\d|CurvedTree)", RegexOptions.IgnoreCase) => "Trees",
+                    _ when Regex.IsMatch(stem, "^SM_(SnowPile|Pileofsnow)") => "Snow",
+                    _ when Regex.IsMatch(stem, "^SM_road_", RegexOptions.IgnoreCase) => "Roads",
+                    _ => "Mesh"
+                };
+                if (kind != "Mesh")
+                {
+                    string label = Friendly(stem).Replace("building fence", "Picket").Replace("wooden fence", "Wood")
+                        .Replace("metal fence", "Metal").Replace("Fence Wooden Gate", "Wood gate")
+                        .Replace("PineTree NoSnow", "Pine • bare")
+                        .Replace("PineTree", "Snow pine").Replace("SnowPile", "Drift").Replace("house ", "House ");
+                    Library[path] = entry with { name = label, kind = kind };
+                }
+            }
         }
         if (Levels.Count == 0) throw new IOException("No LUTT levels found in " + root);
         Register(ExportCatalog.Floor, "Mesh", "Floor block");
@@ -208,30 +228,50 @@ sealed class Unreal : IDisposable
                 if (key.Contains("EyePupil")) color = Brushes.Black;
                 if (key.Contains("Beak")) color = Brushes.Goldenrod;
                 if (key.Contains("foliage", StringComparison.OrdinalIgnoreCase) && texture?.Name == "BlendFunc_DefBlend") color = Models.Brush("#668E82");
-                if (texture != null && !Regex.IsMatch(texture.Name, "BlendFunc|mask|_orm|occlusion|_mra|_rma|_arm|normal|_M$", RegexOptions.IgnoreCase) && texture.GetMipByMaxSize(256) is { } mip &&
-                   mip.SizeX is > 0 and <= 512 && mip.SizeY is > 0 and <= 512 && mip.BulkData?.Data is { } data)
-                {
-                    int w = mip.SizeX, h = mip.SizeY;
-                    byte[] bgra = [];
-                    switch (texture.Format)
-                    {
-                        case EPixelFormat.PF_DXT1: Bc1.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
-                        case EPixelFormat.PF_DXT5: Bc3.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
-                        case EPixelFormat.PF_BC7: Bc7.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
-                        case EPixelFormat.PF_B8G8R8A8: bgra = data; break;
-                    }
-                    if (bgra.Length == w * h * 4)
-                    {
-                        var masked = Regex.IsMatch(texture.Name, "leaf|leaves|bush|pine|branch|tree|card", RegexOptions.IgnoreCase);
-                        var bitmap = BitmapSource.Create(w, h, 96, 96, masked ? PixelFormats.Bgra32 : PixelFormats.Bgr32, null, bgra, w * 4); bitmap.Freeze();
-                        color = new ImageBrush(bitmap) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 1, 1) };
-                        Textures++;
-                    }
-                }
+                color = TextureBrush(texture, color);
             }
         }
         catch (Exception e) { Note(e); }
         var mat = new DiffuseMaterial(color); mat.Freeze(); return mats[key] = mat;
+    }
+    public Material SurfaceMaterial(string surface)
+    {
+        var (key, tint) = surface switch
+        {
+            "Dirt" => ("/Game/AdvancedFurShader/Textures/Dirt/dirt_01_diffuse", "#926F52"),
+            "Road" => ("/Game/AdvancedFurShader/Textures/Surfaces/asphalt01", "#525865"),
+            "Grass" => ("/Game/stylized_house/Textures/landscape_textures/grass/T_grass_BaseColor", "#649153"),
+            _ => ("/Game/Materials/snow/T_Snow_B", "#DEF1FA")
+        };
+        if (mats.TryGetValue(key, out var known)) return known;
+        Brush brush = Models.Brush(tint);
+        try { brush = TextureBrush(provider.LoadPackageObject<UTexture>(key + "." + key.Split('/').Last()), brush); }
+        catch (Exception e) { Note(e); }
+        var mat = new DiffuseMaterial(brush); mat.Freeze(); return mats[key] = mat;
+    }
+    Brush TextureBrush(UTexture? texture, Brush color)
+    {
+        if (texture != null && !Regex.IsMatch(texture.Name, "BlendFunc|mask|_orm|occlusion|_mra|_rma|_arm|normal|_M$", RegexOptions.IgnoreCase) && texture.GetMipByMaxSize(256) is { } mip &&
+           mip.SizeX is > 0 and <= 512 && mip.SizeY is > 0 and <= 512 && mip.BulkData?.Data is { } data)
+        {
+            int w = mip.SizeX, h = mip.SizeY;
+            byte[] bgra = [];
+            switch (texture.Format)
+            {
+                case EPixelFormat.PF_DXT1: Bc1.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
+                case EPixelFormat.PF_DXT5: Bc3.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
+                case EPixelFormat.PF_BC7: Bc7.Decompress<ColorBGRA<byte>, byte>(data, w, h, out bgra); break;
+                case EPixelFormat.PF_B8G8R8A8: bgra = data; break;
+            }
+            if (bgra.Length == w * h * 4)
+            {
+                var masked = Regex.IsMatch(texture.Name, "leaf|leaves|bush|pine|branch|tree|card", RegexOptions.IgnoreCase);
+                var bitmap = BitmapSource.Create(w, h, 96, 96, masked ? PixelFormats.Bgra32 : PixelFormats.Bgr32, null, bgra, w * 4); bitmap.Freeze();
+                color = new ImageBrush(bitmap) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 1, 1) };
+                Textures++;
+            }
+        }
+        return color;
     }
     readonly Dictionary<string, Model3DGroup> domes = [];
     public Model3DGroup? Dome(EnvironmentSpec env)
